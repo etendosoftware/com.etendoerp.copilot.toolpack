@@ -37,9 +37,9 @@ import java.util.Set;
 import org.apache.commons.lang3.StringUtils;
 import org.codehaus.jettison.json.JSONArray;
 import org.codehaus.jettison.json.JSONObject;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.MockitoAnnotations;
 import org.openbravo.base.secureApp.VariablesSecureApp;
 import org.openbravo.base.session.OBPropertiesProvider;
@@ -86,13 +86,15 @@ public class WebhooksTests extends WeldBaseTest {
   public static final String MIN_SIM_PERCENT = "minSimPercent";
   private AutoCloseable mocks;
 
+  private OBPropertiesProvider originalPropertiesProvider;
+
   /**
    * Sets up the test environment before each test.
    *
    * @throws Exception
    *     if an error occurs during setup
    */
-  @Before
+  @BeforeEach
   @Override
   public void setUp() throws Exception {
     mocks = MockitoAnnotations.openMocks(this);
@@ -108,6 +110,7 @@ public class WebhooksTests extends WeldBaseTest {
 
     vars.setSessionValue("#User_Client", OBContext.getOBContext().getCurrentClient().getId());
     RequestContext.get().setVariableSecureApp(vars);
+    originalPropertiesProvider = OBPropertiesProvider.getInstance();
     OBPropertiesProvider.setInstance(new OBPropertiesProvider());
   }
 
@@ -754,7 +757,7 @@ public class WebhooksTests extends WeldBaseTest {
   /**
    * Cleans up the test environment after each test.
    */
-  @After
+  @AfterEach
   public void tearDown() throws Exception {
     if (mocks != null) {
       mocks.close();
@@ -766,5 +769,6 @@ public class WebhooksTests extends WeldBaseTest {
     RequestContext.get().setVariableSecureApp(vars);
     OBDal.getInstance().flush();
     OBDal.getInstance().commitAndClose();
+    OBPropertiesProvider.setInstance(originalPropertiesProvider);
   }
 }
